@@ -50,7 +50,8 @@ define apache2::site (
     'present' : {
       exec { "active_site_$name":
         command => "/usr/sbin/a2ensite ${site_name}",
-        unless  => "/usr/bin/test -h ${ensites}/${site_name}",
+        provider => 'shell',
+        unless  => "/usr/bin/test -h ${ensites}/${site_name} || /usr/bin/test -h ${ensites}/${site_name}.conf",
         require => Package[$apache2::params::package],
         notify  => Class['apache2::service'],
       }
@@ -58,7 +59,8 @@ define apache2::site (
     'absent': {
       exec { "deactive_site_$name":
         command => "/usr/sbin/a2dissite ${site_name}",
-        onlyif  => "/usr/bin/test -h ${ensites}/${site_name}",
+        provider => 'shell',
+        onlyif  => "/usr/bin/test -h ${ensites}/${site_name} || /usr/bin/test -h ${ensites}/${site_name}.conf",
         require => Package[$apache2::params::package],
         notify  => Class['apache2::service'],
       }
